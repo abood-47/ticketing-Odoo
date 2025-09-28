@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_ticketing_root"
+              name="Ticketing"
+              web_icon="ticketing_support,static/description/ticket.png"
+              sequence="0"/>
+    <menuitem id="menu_tickets_master"
+              name="Ticket Details"
+              sequence="0"
+              groups="ticketing_support.group_ticket_client,ticketing_support.group_ticket_team,ticketing_support.group_ticket_manager,ticketing_support.group_ticket_admin"
+              parent="menu_ticketing_root"/>
+    <menuitem id="menu_ticket"
+              name="Tickets"
+              action="action_register_ticket"
+              parent="menu_tickets_master"
+              groups="ticketing_support.group_ticket_client,ticketing_support.group_ticket_team,ticketing_support.group_ticket_manager,ticketing_support.group_ticket_admin"
+              sequence="0"/>
+    <menuitem id="menu_create_client"
+              name="Create Client"
+              sequence="1"
+              groups="ticketing_support.group_ticket_admin"
+              parent="menu_ticketing_root"/>
+
+
+</odoo>

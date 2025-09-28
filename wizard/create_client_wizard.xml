@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.view" id="create_client_wizard_form">
+        <field name="name">create.client.wizard.form</field>
+        <field name="model">create.client.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="email"/>
+                            <field name="password"/>
+                        </group>
+                    </group>
+                     <footer>
+                        <button name="create_client" string="Create Client" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="action_create_client" model="ir.actions.act_window">
+        <field name="name">Create Client</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">create.client.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_create"
+              name="Create"
+              action="action_create_client"
+              parent="menu_create_client"
+              groups="ticketing_support.group_ticket_admin"
+              sequence="0"/>
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.view" id="employee_reject_wizard_form">
+        <field name="name">employee.reject.wizard.form</field>
+        <field name="model">employee.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group string="Report">
+                        <field name="report" placeholder="Enter your response to the ticket!" nolabel="1"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_incomplete_wizard" string="Submit" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.view" id="view_register_ticket_tree">
+        <field name="name">register.ticket.tree</field>
+        <field name="model">register.ticket</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="reference" string="Ticket ID"/>
+                <field name="client_id" string="Client Name"/>
+                <field name="register_date" string="Register Date"/>
+                <field name="product_id" string="Product ID"/>
+                <field name="state" string="Status"/>
+            </tree>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="view_register_ticket_search">
+        <field name="name">register.ticket.search</field>
+        <field name="model">register.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference" string="Ticket Number"
+                       filter_domain="['|',('client_id', 'ilike', self),  ('state', 'ilike', self)]"/>
+
+                <field name="state"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_submitted" string="Submit" domain="[('state','=','submit')]"/>
+                <filter name="filter_reviewing" string="Reviewing" domain="[('state','=','review')]"/>
+                <separator/>
+                <filter name="filter_done" string="Done" domain="[('state','=','done')]"/>
+                <filter name="filter_cancel" string="Cancelled" domain="[('state','=','cancel')]"/>
+                <filter name="filter_" string="Archived" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="State" name="group_by_state" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter string="Client " name="group_by_client_id" domain="[]" context="{'group_by': 'client_id'}"/>
+                    <filter string="Product " name="group_by_product_id" domain="[]" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+            <record id="view_ticket_kanban" model="ir.ui.view">
+            <field name="name">register.ticket.kanban</field>
+            <field name="model">register.ticket</field>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_mobile">
+                    <field name="reference"/>
+                    <field name="client_id"/>
+                    <field name="product_id"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div t-attf-class="oe_kanban_global_click">
+                                <div class="oe_kanban_details">
+                                    <ul>
+                                        <li>
+                                            <field name="reference" string="Ticket Reference"/>
+                                        </li>
+                                        <li>
+                                            <strong><field name="client_id" string="Client Name"/></strong>
+                                        </li>
+                                        <li>
+                                            <strong><field name="product_id" string="Product ID"/></strong>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+    <record id="view_ticket_graph" model="ir.ui.view">
+        <field name="name">register.ticket.graph</field>
+        <field name="model">register.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="Ticket Graph" stacked="True">
+                <field name="client_id"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="view_register_ticket_form">
+        <field name="name">register.ticket.form</field>
+        <field name="model">register.ticket</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Submit" name='action_submit' states="draft" type='object'/>
+                    <button name="action_open_assign_wizard" string="Assign Support Employee" attrs="{'invisible': [('state', '!=', ('submit'))]}" groups="ticketing_support.group_ticket_manager" class="btn-primary" type="object"/>
+                    <button name="action_open_incomplete_wizard" string="Incomplete" attrs="{'invisible': ['|', ('state', '!=', 'review'), ('incomplete', '=', True)]}" groups="ticketing_support.group_ticket_team" class="btn-warning" type="object"/>
+                    <button name="action_complete" string="Complete" attrs="{'invisible': ['|',('state', '!=', 'review'), ('incomplete', '=', True)]}" groups="ticketing_support.group_ticket_team" class="btn-success" type="object"/>
+                    <button name="action_open_edit_wizard" string="Edit Report" attrs="{'invisible': ['|','|',('state', '!=', 'review'), ('incomplete', '=', False),('is_action_client_edit_done','=',True)]}" groups="ticketing_support.group_ticket_client" class="btn-info" type="object"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn btn-danger" attrs="{'invisible': [('state', 'in', ('cancel','done','review'))]}" groups="ticketing_support.group_ticket_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="bg-danger" attrs="{'invisible': [('state', '!=', 'cancel')]}"/>
+                    <widget name="web_ribbon" title="Reviewing" bg_color="bg-info" attrs="{'invisible': [('state', '!=', 'review')]}"/>
+                    <widget name="web_ribbon" title="Done" bg_color="bg-success" attrs="{'invisible': [('state', '!=', 'done')]}"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference" readonly="1"/>
+                            <field name="active" invisible="1"/>
+                            <field name="incomplete" invisible="1"/>
+                            <field name="is_action_client_edit_done" invisible="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="client_id"  readonly="1" force_save="1"/>
+                            <field name="product_id" attrs="{'readonly': [('state', '!=', 'draft')]}" groups="ticketing_support.group_ticket_client" options="{'no_create_edit': True}"/>
+                        </group>
+                        <group>
+                            <field name="register_date" groups="ticketing_support.group_client" string="Register Date" readonly="1"/>
+                            <field name="manager_id" readonly="1" force_save='1'/>
+                            <field name="support_employee_id" readonly='1' force_save='1' attrs="{'invisible': [('state', 'in', ('submit','draft'))]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Report" name="report">
+                            <field name="report" placeholder="Enter your report!" attrs="{'readonly': ['|', ('state', '!=', 'draft'), ('incomplete', '=', False)]}" />
+                        </page>
+                    </notebook>
+                    <button string="Confirm Edit" class="oe_highlight" type="action" name="confirm_button" attrs="{'invisible': [('state', '!=', 'done')]}" groups="ticketing_support.group_client"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="action_register_ticket" model="ir.actions.act_window">
+        <field name="name">Tickets</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">register.ticket</field>
+        <field name="view_mode">tree,form,kanban,graph</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_miling_face">
+                create your first ticket!
+            </p>
+        </field>
+    </record>
+        <record id="action_support_employee" model="ir.actions.act_window">
+        <field name="name">Assign Support Employee</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">create.client.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        </record>
+</odoo>

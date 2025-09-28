@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <report
+                id="report_ticket_card"
+                string="Ticket Report"
+                model="register.ticket"
+                report_type="qweb-pdf"
+                file="ticketing_support.report_ticketing"
+                name="ticketing_support.report_ticketing"/>
+
+    </data>
+</odoo>

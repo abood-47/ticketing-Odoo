@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_register_ticket,register.ticket.client,model_register_ticket,ticketing_support.group_ticket_client,1,1,1,0
+access_register_team,register.ticket.team,model_register_ticket,ticketing_support.group_ticket_team,1,1,0,0
+access_register_manager,register.ticket.manager,model_register_ticket,ticketing_support.group_ticket_manager,1,1,0,0
+access_register_admin,register.ticket.admin,model_register_ticket,ticketing_support.group_ticket_admin,1,1,1,1
